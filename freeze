@@ -3,17 +3,42 @@
 # lock the screen and also mute the sound outputs
 # see also: `thaw`
 #
+# Dependencies {{{1
+dependencies="pgrep swaylock pactl"
+missing_dependencies=""
+
+is_missing=0
+for dependency in $dependencies; do
+  if ! command -v "$dependency" > /dev/null 2>&1; then
+    # If not found, add to missing_dependencies string
+    missing_dependencies="$missing_dependencies $dependency"
+    is_missing=1
+  fi
+done
+
+if [ $is_missing -eq 1 ]; then
+  printf "Required dependencies are missing:%s\n" "$missing_dependencies"
+  exit 1
+fi
+
+unset dependencies missing_dependencies is_missing
+# Dependencies 1}}}
 set -x
-amixer sset Master off
-xset dpms force off
-xset +dpms
+
+# mute the sound
+pactl set-sink-mute @DEFAULT_SINK@ 1
+
+# put the screens to sleep
+# swaymsg "output * dpms off" <-- DANGEROUS DONT DO THIS
+
+# lock the screen
 if type -a swaylock &>/dev/null ; then
   swaylock || exit
 else
   xlock || exit
 fi
 
-while pgrep i3lock &> /dev/null; do
+while pgrep swaylock &> /dev/null; do
   sleep 2s
 done
 
