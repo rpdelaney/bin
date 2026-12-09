@@ -22,10 +22,12 @@ fi
 
 
 boilerplate() {
-  printf '%s\n' '#!/usr/bin/env bash'
+  printf '%s\n'   '#!/usr/bin/env bash'
   printf '%s\n\n' '#'
-  printf '%s\n' 'set -o nounset     # expanding unset variables is fatal'
-  printf '%s\n\n' 'shopt -s nullglob  # globs that match nothing expand to ""'
+  printf '%s\n'   'set -o nounset     # expanding unset variables is fatal'
+  printf '%s\n' 'shopt -s nullglob  # globs that match nothing expand to ""'
+  printf '%s\n' 'shopt -s dotglob   # globs also match "hidden" files'
+  printf '%s\n\n' 'shopt -s globstar  # expand ** recursively'
 
 cat <<EOD
 main() {
