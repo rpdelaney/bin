@@ -58,7 +58,6 @@ def find_command_help(command: str) -> None:
         f"{command} -h",
         f"{command} help",
         f"{command} -help",
-        f"tldr {command}",
         f"info {command}",
     ]
 
