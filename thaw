@@ -3,10 +3,9 @@
 # unlock the system and unmute the speakers (see also: `freeze`)
 #
 
-amixer sset Master on
-amixer sset Speaker on
-amixer sset Headphone on
-xset -dpms
-xset dpms force on
+# unmute the sound
+pactl set-sink-mute @DEFAULT_SINK@ 0
+
+# wake up the screens
 
 # EOF
