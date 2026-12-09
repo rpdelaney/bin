@@ -23,13 +23,20 @@ if [[ "$FILETYPE" != *"WAVE audio, Microsoft PCM"* ]]; then
   audiofile="$(basename "$tmpfile")"
 fi
 
+
+pwd
+ls -lah
+
+cd "$(basedir "$audiofile")" || exit
+
 time ( set -x ; \
   podman run -it --rm \
   --volume /home/ryan/.cache/whisper:/models \
   --volume "$PWD":/audios \
   whisper.cpp:main \
-  "whisper-cli --print-progress --processors 7 --threads 14 --file /audios/$audiofile --model /models/ggml-$MODEL.bin --print-colors --output-vtt --output-lrc --output-txt $*"
-)
+  "whisper-cli --processors 7 --threads 14 --file /audios/\"$audiofile\" --model /models/ggml-$MODEL.bin --print-colors --output-vtt --output-lrc --output-txt $*"
+) || exit
+
 mv -v "$tmpfile.vtt"     "$INPUTFILE_NAME.$INPUTFILE_EXT".vtt
 mv -v "$tmpfile.json"    "$INPUTFILE_NAME.$INPUTFILE_EXT".json
 mv -v "$tmpfile.txt"     "$INPUTFILE_NAME.$INPUTFILE_EXT".txt
