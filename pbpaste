@@ -12,7 +12,7 @@ fi
 
 if [[ "$ostype" == "linux" ]] ; then
   if command -v wl-paste >/dev/null 2>&1 ; then
-    wl-paste
+    wl-paste "$@"
   else
     xclip -out -selection clipboard
   fi
