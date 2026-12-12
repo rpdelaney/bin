@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 #
-# mirror DISPLAY1 output to DISPLAY2
+# mirror DISPLAY1 output and audio to DISPLAY2
 
 DIS1="DP-1"
 DIS2="DP-2"
+HDMI_CARD="alsa_card.pci-0000_2d_00.1"
+ANALOG_SINK="alsa_output.pci-0000_2f_00.4.analog-stereo"
+HDMI_SINK="alsa_output.pci-0000_2d_00.1.hdmi-stereo-extra4"
 
 set -o nounset
 
@@ -13,6 +16,8 @@ trap die EXIT
 die() {
   ( set -x ; \
     pkill wl-mirror
+    pkill pw-loopback
+    pactl set-card-profile "$HDMI_CARD" off
     swaymsg output "$DIS2" disable
   )
   exit
@@ -25,8 +30,26 @@ process_sigint() {
 
 main() {
   ( set -x ; \
-    WAYLAND_DEBUG=1 \
+    pkill pw-loopback
     swaymsg output "$DIS2" enable && \
+    sleep 3 && \
+    pactl set-card-profile "$HDMI_CARD" output:hdmi-stereo-extra4 && \
+    sleep 1 && \
+    pactl set-default-sink "$ANALOG_SINK"
+  )
+
+  if ! pactl list short sinks | grep -Fwq "$HDMI_SINK"; then
+    echo "Error: $HDMI_SINK not found; aborting." >&2
+    exit 1
+  fi
+
+  pw-loopback \
+    --capture-props="node.name=mirror-audio-in stream.capture.sink=true target.object=$ANALOG_SINK" \
+    --playback-props="node.name=mirror-audio-out target.object=$HDMI_SINK node.dont-fallback=true node.dont-reconnect=true" &
+
+  sleep 3
+
+  ( set -x ; \
     wl-mirror --title "typhon" --stream --scaling nearest --fullscreen-output "$DIS2" "$DIS1"
   )
 }
